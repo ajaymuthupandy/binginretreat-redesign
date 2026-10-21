@@ -1,0 +1,2 @@
+# Not needed on Vercel: audit reports and local tooling output
+/audit

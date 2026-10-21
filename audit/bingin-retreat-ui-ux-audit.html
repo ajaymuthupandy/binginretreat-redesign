@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bingin Retreat UI/UX Audit</title>
+<style>
+  :root {
+    --bg: #fbf7f3;
+    --surface: #ffffff;
+    --ink: #2a2522;
+    --muted: #6b625c;
+    --line: #eadfd5;
+    --brand: #8a6247;
+    --brand-soft: #f3e4d6;
+    --high: #b4382b;
+    --high-bg: #fbe7e4;
+    --med: #9a5b00;
+    --med-bg: #fdf0d9;
+    --low: #3d6b4f;
+    --low-bg: #e5f1e8;
+    --pass: #2f6a4a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1817; --surface: #24201e; --ink: #f1ebe6; --muted: #b5aaa2; --line: #3a332f;
+      --brand: #e2b998; --brand-soft: #3a2f28;
+      --high: #ff9b8f; --high-bg: #3d211d; --med: #f3c26b; --med-bg: #3a2d16; --low: #8fd0a7; --low-bg: #1d3226; --pass: #8fd0a7;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1b1817; --surface: #24201e; --ink: #f1ebe6; --muted: #b5aaa2; --line: #3a332f;
+    --brand: #e2b998; --brand-soft: #3a2f28;
+    --high: #ff9b8f; --high-bg: #3d211d; --med: #f3c26b; --med-bg: #3a2d16; --low: #8fd0a7; --low-bg: #1d3226; --pass: #8fd0a7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  header.top { padding: 40px 0 24px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; max-width: 72ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 24px 0 8px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .stat.h b { color: var(--high); } .stat.m b { color: var(--med); } .stat.l b { color: var(--low); }
+  section.block { padding: 28px 0 8px; }
+  .lede { color: var(--muted); margin: 0 0 14px; }
+  .toolbar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar .label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; min-height: 34px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip:focus-visible, .theme:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .theme { margin-left: auto; }
+  .cat { margin: 26px 0 0; }
+  .cat h3 { font-size: 17px; margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; }
+  .cat h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .item { display: grid; grid-template-columns: 88px 190px 1fr; gap: 6px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; }
+  .sev { align-self: start; justify-self: start; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; }
+  .sev.high { color: var(--high); background: var(--high-bg); }
+  .sev.medium { color: var(--med); background: var(--med-bg); }
+  .sev.low { color: var(--low); background: var(--low-bg); }
+  .where { font-size: 13px; color: var(--muted); }
+  .where b { display: block; color: var(--ink); font-size: 14px; }
+  .issue p { margin: 0; }
+  .issue .fix { margin-top: 6px; color: var(--muted); font-size: 14px; }
+  .issue .fix::before { content: "Fix: "; color: var(--brand); font-weight: 600; }
+  .src { display: inline-block; margin-top: 6px; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); background: var(--brand-soft); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+  .item[hidden] { display: none; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--brand-soft); }
+  tr:last-child td { border-bottom: 0; }
+  td.num { white-space: nowrap; }
+  .good { color: var(--pass); font-weight: 600; }
+  ul.pass { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+  ul.pass li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  ul.pass li::before { content: "✓ "; color: var(--pass); font-weight: 700; }
+  .note { background: var(--brand-soft); border-radius: 10px; padding: 12px 16px; margin: 12px 0 0; font-size: 14px; }
+  footer.end { color: var(--muted); font-size: 13px; padding: 32px 0 48px; border-top: 1px solid var(--line); margin-top: 32px; }
+  .empty { color: var(--muted); padding: 12px 0; }
+  @media (max-width: 760px) {
+    .item { grid-template-columns: 1fr; }
+    .theme { margin-left: 0; }
+    th, td { padding: 8px 10px; }
+    .tablewrap { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Bingin Retreat: UI &amp; UX audit</h1>
+    <p class="sub">A full review of the Next.js redesign: alignment, spacing, image fit, crowded or empty areas, readability, accessibility and interaction. Every finding names the page and section, says what is wrong and how to fix it.</p>
+    <div class="meta">
+      <span>11 pages · 3 screen sizes (1920, 1440, 390 px)</span>
+      <span>Method: measured browser checks in Chrome + two visual design reviews + Vercel Web Interface Guidelines code review</span>
+      <span>Audited: 21 Oct 2026</span>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" aria-labelledby="opt">
+    <h2 id="opt">Deployment size: already optimized</h2>
+    <p class="lede">These changes are already applied in the project. The site needs no extra storage on Vercel beyond the files below.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Item</th><th>Before</th><th>After</th><th>What changed</th></tr></thead>
+      <tbody>
+        <tr><td>Photos (51 files)</td><td class="num">23 MB</td><td class="num good">12.5 MB</td><td>Re-encoded from the originals as WebP, quality 80, max 1920 px wide. Vercel still serves each visitor a resized copy.</td></tr>
+        <tr><td>Villa layout map</td><td class="num">1.5 MB</td><td class="num good">55 KB</td><td>The Illustrator SVG export (1,620 paths plus a hidden embedded JPEG) became a 1400 px WebP that looks the same.</td></tr>
+        <tr><td>Hero video</td><td class="num">14 MB</td><td class="num good">5.4 MB</td><td>1600 px, 25 fps, H.264 with fast-start, so it starts playing before it finishes downloading.</td></tr>
+        <tr><td>Unused files</td><td class="num">1.2 MB</td><td class="num good">0</td><td>Removed 2 photos that no page used.</td></tr>
+        <tr><td><b>Total upload (public folder)</b></td><td class="num"><b>37 MB</b></td><td class="num good"><b>18 MB</b></td><td>Roughly half the size.</td></tr>
+        <tr><td>Image variants Vercel generates</td><td class="num">8 widths + 8 icon sizes</td><td class="num good">4 + 2</td><td><code>deviceSizes</code> [640, 1080, 1440, 1920] and a 31-day cache. This means fewer image transformations, which keeps the site within the free (Hobby) plan limits.</td></tr>
+        <tr><td>Never uploaded</td><td colspan="3"><code>node_modules</code>, <code>.next</code> (git-ignored) and <code>/audit</code> (new <code>.vercelignore</code>). The original full-size assets were never in the project.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="find">
+    <h2 id="find">Findings</h2>
+    <p class="lede">Sorted by area. Use the filters to focus on one severity or category.</p>
+    <div class="toolbar" role="group" aria-label="Filter findings">
+      <span class="label">Severity</span>
+      <button class="chip" data-sev="all" aria-pressed="true">All</button>
+      <button class="chip" data-sev="high" aria-pressed="false">High</button>
+      <button class="chip" data-sev="medium" aria-pressed="false">Medium</button>
+      <button class="chip" data-sev="low" aria-pressed="false">Low</button>
+      <span class="label" style="margin-left:12px">Area</span>
+      <select class="chip" id="catFilter" aria-label="Filter by area"><option value="all">All areas</option></select>
+      <button class="chip theme" id="themeBtn" aria-label="Toggle light or dark theme">Theme</button>
+    </div>
+    <div id="list"></div>
+    <p class="empty" id="empty" hidden>No findings match these filters.</p>
+  </section>
+
+  <section class="block" aria-labelledby="ok">
+    <h2 id="ok">What already passes</h2>
+    <ul class="pass">
+      <li>No page scrolls sideways at 390, 1440 or 1920 px.</li>
+      <li>Every section heading lines up with the header logo edge (checked at 1024–1920 px).</li>
+      <li>No text, button or form field is covered by a photo, video or decoration.</li>
+      <li>Every page has one <code>h1</code>, and heading levels never skip.</li>
+      <li>Menu: 32/32 desktop clicks and 8/8 phone taps went to the right page. New pages open at the top.</li>
+      <li>Scrolled to the bottom, each page shows only its last section and the footer, with no cut-off strip of the section above.</li>
+      <li>No photo is shown larger than its file can support. The remaining image problems are crops, reuse and subject choice.</li>
+      <li>All photos have alt text, and decorative leaves are hidden from screen readers.</li>
+      <li>Body text contrast passes: #666 on white 5.7:1, on cream 5.2:1, and white/75 on charcoal 9.5:1.</li>
+    </ul>
+    <p class="note">Not a design issue, but needed before launch: the enquiry form only emails directly once a <code>RESEND_API_KEY</code> is set in Vercel's environment variables. Without it, the form opens the visitor's own mail app instead.</p>
+  </section>
+</main>
+
+<footer class="wrap end">Bingin Retreat redesign · UI/UX audit · Findings combine automated measurements with design review. Severity: <b>High</b> hurts trust or usability on every visit; <b>Medium</b> is clearly noticeable; <b>Low</b> is polish.</footer>
+
+<script>
+const F = [
+  // ---------- Consistency ----------
+  ["Consistency","high","All pages","Hero sections","Every page uses a different hero pattern and heading style: light-weight split (Home), bold blush split (Property), dark side panel (Bungalows), title under the photo (Yoga), centred logo panel (Spa), extra-black “Surf”, photo collage (Activities), plain band (Booking). The pages feel like different sites.","Use at most two hero templates (split hero and text-band hero) with one H1 size and weight everywhere."],
+  ["Consistency","medium","All pages","Call-to-action buttons","The same action has nine labels: “Ask for vacancy”, “Enquire now”, “Inquire now”, “Check availability”, “Book this retreat”, “Request it”, “Ask about treatments”, “Contact us”, “Send enquiry”. Enquire and Inquire are both used, and the fill switches between charcoal and cream with no rule.","Use one primary label and style (e.g. “Ask for vacancy”), one secondary style, and one spelling (“Enquire”)."],
+  ["Consistency","medium","Home","Section headings","“Bingin retreat overview” uses a light weight, while the other H2s on the page are semibold.","Use one weight for all H2s."],
+  ["Consistency","low","Home, Surf","“What is included ?” list","The same inclusions are a check-icon list on Home and outlined chips on Surf.","Use one component for this list across the site."],
+  ["Consistency","low","Bungalows, Surf, Yoga","Stat rows","The stat rows use three different styles (dark panel, white boxes with dividers, dark tiles), and labels like “Guests, shared” and “4 nights” wrap so the tiles end up different heights.","Use one stat component with short single-line labels."],
+  ["Consistency","low","Home, Surf, Footer","Headings with “ ?” and “ !”","“What is included ?” and “Bring your retreat to life !” have a space before the punctuation, which reads as a typo in English.","Remove the space before “?” and “!”."],
+
+  // ---------- Images ----------
+  ["Images","high","Bungalows","Photo gallery","18 near-identical warm-wood bedroom and bathroom shots run for about 2,500 px with no captions or breaks, and the bathroom vanity appears 3 times. Scrolling it feels endless.","Show the 6–8 best shots (bed, bathroom, exterior, detail) and put the rest behind a “View all photos” lightbox."],
+  ["Images","high","Cross-page","Photo reuse","The same photos repeat across pages: the garden joglo on 4 pages, the living-room pavilion, water-temple and shala mats on 3 each, and the surfer, surf lesson, flower offering, group dinner and yoga class on 2 each. The Home video poster and the Property hero are almost the same pool view.","Give each page its own set and use any shared photo once at most."],
+  ["Images","medium","Activities, Bungalows","Same photo twice on one page","Activities shows “Bali in the sand” twice (hero and clay card) and the Uluwatu cliff twice (hero and info pack). Bungalows repeats its hero bedroom in the gallery, and the closing bedroom is also in the gallery.","Never repeat a photo on the same page."],
+  ["Images","medium","Activities","Activity cards","Several photos don't match their card: “Mala-making workshop” shows a water temple, “Breath through clay” shows “Bali” written in sand, and “And more…” shows a dinner.","Use subject photos: beads or mala, hands in clay, sound bowls."],
+  ["Images","medium","Contact","Service cards","“Scooters” shows the Uluwatu cliff and “Group excursions” shows a temple. At 1920 px the narrow cards show only 27–38% of each photo, and a bungalow photo sits between the price table and the cards.","Use scooter, minivan and bedroom photos at a fixed 4:3 size and remove the extra bungalow photo."],
+  ["Images","medium","Spa","Closing photo","The last image is a bathroom vanity and shower (also in the Bungalows gallery), not a spa scene.","Use a massage table, oils or treatment photo."],
+  ["Images","medium","Chef or Catering","Hero collage and long-table mosaic","Food photos are diluted by lounge, dining-room and flower-offering shots, and the dinner-party photo is dark and grainy.","Use only sharp food and table photos on this page."],
+  ["Images","medium","Home","Overview photo pair","The large photo is a 3:1 panorama squeezed into a tall 3:4 frame, so only 25% of it shows, and it looks soft next to the sharp tiles beside it.","Use a portrait-friendly photo here, or give the panorama a wide frame."],
+  ["Images","medium","Yoga Shala, Property","Group yoga photo","The forward-fold class photo (yoga mosaic and Property card) cuts off heads in the back row, and the mat close-up tile is low quality.","Re-crop so faces stay in frame, and replace the close-up."],
+  ["Images","medium","Surf","Hero and lessons","The hero photo is washed-out grey in a thin 1920×504 strip (47% visible), and the surf-lesson photo is a soft phone snapshot next to professional villa photos.","Use a brighter surf photo at a taller ratio and a sharper surf-school photo."],
+  ["Images","medium","Spa","Hero photo pair","Both hero photos have very shallow focus, so the flowers and massage table read as blurry. On phones they are cropped to about 50%.","Use one sharp, full-width spa-room photo."],
+  ["Images","medium","FAQ","Hero photo","It reuses the Uluwatu sunset from Activities, and the crop cuts off the top of the temple roof.","Use a different photo or re-crop so the whole silhouette fits."],
+  ["Images","low","Booking Terms","Terms grid","The aerial pool photo fills the sixth card slot as a 460×176 strip (38% visible), so the grid looks uneven and the photo has nothing to do with the terms.","Use 5 text cards (3 + 2) and remove the photo."],
+  ["Images","low","Activities","Hero collage","At 1920 px the cliff and sand tiles become thin 476×120 strips. The title is squeezed into one small tile among four unrelated photos.","Use a single hero photo with a full-height title panel."],
+  ["Images","low","Activities","“Around Bingin” box","A 3:1 panorama is cropped into a 144 px square (33% visible), next to small grey text. It looks like a leftover widget.","Remove the thumbnail and make the text a full-width callout."],
+  ["Images","low","Property","Layout map","The flat cartoon-style map clashes with the photo-led brand and sits in a white box on cream.","Restyle it in brand colours, or place it without the white box."],
+  ["Images","low","Property","Photo strip","The scroll strip cuts off its last photo with no arrows or dots, so it looks like a layout bug.","Add scroll arrows or dots, or show whole photos only."],
+  ["Images","low","Surf","Bed configuration","Three small bedroom photos repeat the Bungalows gallery and have no purpose here.","Remove them, or use one photo and link to Bungalows."],
+  ["Images","low","Chef or Catering (phone)","2×2 photo grid","On phones the four landscape photos sit in tall cells, so only 48% of each shows.","Use 3:2 cells on phones."],
+
+  // ---------- Spacing ----------
+  ["Spacing","medium","All pages","Closing dark section + footer","Every page now ends with a charcoal text-and-photo split that merges with the charcoal footer into one heavy block. Because this section fills the screen, the text floats with 200–300 px of empty dark space above and below (Bungalows, Yoga, Spa, Activities, FAQ).","Cap the photo height at about 560 px with normal padding, or give the closing section a blush or cream background so the footer stays the only dark band."],
+  ["Spacing","medium","Contact","Hero to Airport pick-up","The charcoal half of the contact hero sits directly on the charcoal pick-up section, so two dark blocks stack with no separation.","Put the pick-up section on cream, or add a divider and spacing."],
+  ["Spacing","medium","Property","Prices to photo strip","The photo strip starts about 60 px below the price cards, much tighter than the other section gaps.","Use the standard section spacing."],
+  ["Spacing","medium","Home, Contact (phone)","Enquiry forms","The 9-field form becomes one very tall single column on phones, so the Send button lands next to the footer. The Contact form repeats it field for field.","Pair short fields (first and last name, duration and group size) and mark optional fields."],
+  ["Spacing","low","Booking Terms","Terms cards and Villa rules","The cards have only about 6 px between them and feel merged, and the gap above “Villa rules” is larger than the other section gaps.","Use a 12–16 px card gap and the same section spacing throughout."],
+  ["Spacing","low","FAQ (phone)","Group headings","The space before each group heading is the same as between rows, so “The area”, “Beach & surf” and “Travel & practical” run together.","Add 32–40 px above each group heading."],
+  ["Spacing","low","Spa","Spa menu","The left column ends after three bullets and leaves a tall white gap beside the long treatment list.","Make the left column sticky or add a spa photo under it."],
+  ["Spacing","low","Property","Layout text column","The text says “eight pavilions” but lists 3 items, leaving a large empty cream area under the list.","List all the pavilions, or shorten the section."],
+  ["Spacing","low","Home","Facts bar","The Facebook and Instagram icons at the end of the facts bar read as an unlabelled fifth fact, and on phones they hang loose under the grid.","Remove them here, since they are already in the footer."],
+  ["Spacing","low","Home","Overview stats","The stat grid's vertical divider stops short, so the grid looks unfinished.","Run the dividers the full height or use plain spacing."],
+
+  // ---------- Alignment ----------
+  ["Alignment","low","Home, Booking Terms","Numbered lists","The “01” row text starts a few px left of rows 02–08 because the numbers are different widths.","Give the number a fixed width with tabular numerals."],
+  ["Alignment","low","Activities","Cards vs hero","The activity cards are inset to the content edge while the hero collage runs edge to edge, so the left edge jumps as you scroll.","Choose inset or full-bleed per page and stick to it."],
+  ["Alignment","low","Chef or Catering (phone)","Menu board","The course titles and items sit inside padded cards while the heading and dividers use the page edge, so the edges don't line up on phones.","Align the card content with the section heading on phones."],
+  ["Alignment","low","Spa (phone)","Treatment price list","Long names wrap (“Head & Shoulder Massage”), so the dotted leaders only show on some rows and the prices sit at different heights.","Put the prices on their own line under the name on phones."],
+  ["Alignment","low","Chef or Catering (phone)","Price tiles","“145K – 200K” wraps in the Lunch and Dinner tiles but not in Breakfast, so the tiles are uneven.","Use a smaller number size or a list layout on phones."],
+
+  // ---------- Readability ----------
+  ["Readability","high","All pages","Light blush-brown text","The active menu item, hovered links and the numbered labels (01–08) use #dcb89e on white: contrast 1.84:1 against the required 4.5:1. They're very hard to read.","Use a darker brand brown (e.g. #8a6247, about 5.5:1) for text, and keep #dcb89e for backgrounds and lines."],
+  ["Readability","medium","Activities, Booking, Property","Grey text on blush","Body text #666 on the blush background is 4.18:1, and ink at 70% on blush is 4.29:1. Both are below 4.5:1.","Use the full ink colour (#313131) for text on blush."],
+  ["Readability","medium","All pages","Small text","The copyright line (12 px, 4.34:1), review dates, “Prices in IDR” notes and Surf stat labels are below 12.5 px.","Use at least 13–14 px, and raise the copyright to white at 60%."],
+  ["Readability","medium","FAQ","“+” expand buttons","The icons are tiny (24 px circles with a 10 px “+”), pale peach on white, and hard to see.","Enlarge to 32 px or more with a darker stroke. The whole row is already clickable."],
+  ["Readability","low","FAQ","Answer text","On desktop the answers run about 96 characters per line, against a comfortable 45–80.","Limit answers to about 65 characters wide."],
+  ["Readability","low","Property","Prices 2026","“1500” and “1700–1850” have no currency or unit (the original site didn't show one either), and the intro under “Prices 2026” is a general property blurb.","Add the currency and a one-line note on seasons and what's included."],
+  ["Readability","low","Chef or Catering","Duplicate prices","The meal prices appear twice: in the menu headers and again as tiles in the dark section.","Keep them in one place."],
+  ["Readability","low","Yoga Shala","Closing copy","The only sentence in the closing section is about catering being required, which is off-topic on the yoga page.","Say something about the shala itself: equipment, schedule, teachers welcome."],
+
+  // ---------- Accessibility & interaction (Vercel Web Interface Guidelines) ----------
+  ["Accessibility & interaction","high","All pages","Keyboard focus","No link or button shows a focus outline: the site has 0 focus-visible styles, so keyboard users can't see where they are in the menu, buttons, cards or accordions.","Add a visible focus ring (e.g. 2 px brand-brown outline) on every link and button.","src/app/globals.css · src/components/Header.tsx"],
+  ["Accessibility & interaction","medium","All pages","Skip link","There's no “Skip to content” link, so keyboard and screen-reader users tab through the whole menu on every page.","Add a skip link as the first element in the layout.","src/app/layout.tsx"],
+  ["Accessibility & interaction","medium","Home","Hero video","The 47-second loop autoplays with no pause control and keeps playing when the visitor's system asks for reduced motion.","Add a small pause button, and show the poster image when reduced motion is on.","src/app/page.tsx:54"],
+  ["Accessibility & interaction","medium","Bungalows, Yoga","Photo viewer and phone menu","When open, focus isn't trapped inside or returned afterwards, and scrolling inside them can scroll the page behind.","Trap focus, return it to the trigger on close, and add overscroll-behavior: contain.","src/components/Gallery.tsx · src/components/Header.tsx"],
+  ["Accessibility & interaction","medium","Home, Contact","Enquiry form feedback","Success and error messages aren't announced to screen readers, required-field errors use the browser's default bubbles instead of inline messages, and the email field has spellcheck on.","Add aria-live to the status area, show inline errors and focus the first one, and set spellCheck={false} on the email field.","src/components/EnquiryForm.tsx"],
+  ["Accessibility & interaction","medium","All pages (phone)","Tap targets","Several tap areas are under 40 px: the FAQ “+” and category chips, the footer email link, and the Home facts-bar social icons (about 20 px).","Make every tap area at least 44×44 px."],
+  ["Accessibility & interaction","low","All pages","Menu out of reach","The header is no longer pinned (to avoid covering content), so on long pages the menu is only reachable by scrolling back to the top.","Show the header when the visitor scrolls up, and hide it when they scroll down."],
+  ["Accessibility & interaction","low","Code","transition: all","transition-all is used in 4 places, which animates unintended properties.","List the properties explicitly (opacity, transform).","Header.tsx:91, 131 · SpacesShowcase.tsx:71, 91"],
+  ["Accessibility & interaction","low","All pages","Mobile polish","There's no theme-color meta tag (browser bar colour) and no touch-action: manipulation (slight tap delay), and the brand name isn't marked translate=\"no\".","Add them in the layout and global CSS.","src/app/layout.tsx · src/app/globals.css"],
+];
+
+const SEV = { high: 0, medium: 1, low: 2 };
+const cats = [...new Set(F.map((f) => f[0]))];
+const list = document.getElementById("list");
+const empty = document.getElementById("empty");
+const catSel = document.getElementById("catFilter");
+cats.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; catSel.append(o); });
+
+const esc = (s) => s.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]);
+for (const c of cats) {
+  const items = F.filter((f) => f[0] === c).sort((a, b) => SEV[a[1]] - SEV[b[1]]);
+  const wrap = document.createElement("div");
+  wrap.className = "cat";
+  wrap.dataset.cat = c;
+  wrap.innerHTML = `<h3>${esc(c)} <small>${items.length} finding${items.length > 1 ? "s" : ""}</small></h3>` +
+    items.map(([, sev, page, sec, issue, fix, src]) => `
+      <article class="item" data-sev="${sev}">
+        <span class="sev ${sev}">${sev}</span>
+        <div class="where"><b>${esc(page)}</b>${esc(sec)}</div>
+        <div class="issue"><p>${esc(issue)}</p><p class="fix">${esc(fix)}</p>${src ? `<code class="src">${esc(src)}</code>` : ""}</div>
+      </article>`).join("");
+  list.append(wrap);
+}
+
+const count = (s) => F.filter((f) => f[1] === s).length;
+document.getElementById("stats").innerHTML =
+  `<div class="stat"><b>${F.length}</b><span>findings in total</span></div>` +
+  `<div class="stat h"><b>${count("high")}</b><span>high</span></div>` +
+  `<div class="stat m"><b>${count("medium")}</b><span>medium</span></div>` +
+  `<div class="stat l"><b>${count("low")}</b><span>low</span></div>` +
+  `<div class="stat"><b>37 → 18 MB</b><span>deploy size</span></div>`;
+
+let sev = "all", cat = "all";
+function apply() {
+  let shown = 0;
+  document.querySelectorAll(".cat").forEach((w) => {
+    let n = 0;
+    w.querySelectorAll(".item").forEach((it) => {
+      const ok = (sev === "all" || it.dataset.sev === sev) && (cat === "all" || w.dataset.cat === cat);
+      it.hidden = !ok; if (ok) n++;
+    });
+    w.hidden = n === 0; shown += n;
+  });
+  empty.hidden = shown !== 0;
+}
+document.querySelectorAll(".chip[data-sev]").forEach((b) => b.addEventListener("click", () => {
+  sev = b.dataset.sev;
+  document.querySelectorAll(".chip[data-sev]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  apply();
+}));
+catSel.addEventListener("change", () => { cat = catSel.value; apply(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+});
+</script>
+</body>
+</html>
